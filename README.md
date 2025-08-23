@@ -18,7 +18,7 @@ To install and run this application locally, you need to have [Node.js](https://
 
 2.  **Install dependencies**
 
-    Navigate to the newly created directory and run the following command to install all the necessary packages:
+    Navigate to the newly created directory and install all the necessary packages:
 
     ```bash
     cd think-easy
