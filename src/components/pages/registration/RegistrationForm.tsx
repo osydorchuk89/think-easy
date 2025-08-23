@@ -1,14 +1,14 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { BaseButton } from "../../ui/BaseButton";
 import { type RegistrationInputs } from "../../../lib/types";
 import { RegistrationSchema } from "../../../lib/schemas";
 import { sendRegistrationData } from "../../../lib/actions";
-import { useState } from "react";
 import { useAuthenticate } from "../../../hooks/useAuthenticate";
-import { toast } from "react-toastify";
 
 export const RegistrationForm = () => {
     const navigate = useNavigate();
@@ -29,17 +29,25 @@ export const RegistrationForm = () => {
         setFetching(true);
         try {
             const response = await sendRegistrationData(data);
-            authenticate(response.accessToken, response.refreshToken);
+            authenticate(
+                response.user.id,
+                response.accessToken,
+                response.refreshToken
+            );
             toast.success("Registration successful!");
             navigate("/");
         } catch (error: any) {
-            if (error.response.status === 409) {
+            if (error.response?.status === 409) {
                 setError("email", {
                     type: "custom",
                     message: "User with this email already exists",
                 });
+            } else {
+                toast.error(
+                    "Failed to register new user. Please try again later."
+                );
+                console.error("Registration error:", error);
             }
-            console.error("Registration error:", error);
         } finally {
             setFetching(false);
         }
@@ -48,7 +56,7 @@ export const RegistrationForm = () => {
     return (
         <form
             noValidate
-            className="flex flex-col w-1/3 gap-5"
+            className="flex flex-col w-full lg:w-2/3 gap-6"
             onSubmit={handleRegistration}
         >
             <div className="flex flex-col gap-2">

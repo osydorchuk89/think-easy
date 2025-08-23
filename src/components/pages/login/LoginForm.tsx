@@ -26,7 +26,7 @@ export const LoginForm = ({ onSubmit, fetching }: LoginFormProps) => {
     return (
         <form
             noValidate
-            className="flex flex-col justify-start md:w-[26rem] bg-sky-100 shadow-lg px-10 pt-8 pb-10 rounded-md gap-5"
+            className="flex flex-col justify-start w-full sm:w-5/6 md:w-2/3 lg:w-1/2 xl:w-1/3 bg-sky-100 shadow-lg px-10 pt-8 pb-10 rounded-md gap-6"
             onSubmit={handleFormSubmit}
             data-testid="login-form"
         >

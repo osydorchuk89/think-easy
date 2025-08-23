@@ -34,11 +34,12 @@ export interface RegistrationInputs extends LoginInputs {
     lastname: string;
 }
 
-export interface RegistrationResponse {
+export interface LoginResponse {
     accessToken: string;
     refreshToken: string;
+    user: User;
 }
 
-export interface LoginResponse extends RegistrationResponse {
-    user: User;
+export interface RefreshTokenResponse {
+    access_token: string
 }

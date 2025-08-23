@@ -2,27 +2,19 @@ import { Link, useNavigate } from "react-router";
 
 import { BaseButton } from "../ui/BaseButton";
 import { useAuthStore } from "../../store";
-import { toast } from "react-toastify";
+import { useLogout } from "../../hooks/useLogout";
 
 export const Header = () => {
     const { isAuthenticated } = useAuthStore((store) => store);
     const navigate = useNavigate();
 
-    const { setIsAuthenticated, setAccessToken, setRefreshToken } =
-        useAuthStore((store) => store);
-
-    const logout = () => {
-        setIsAuthenticated(false);
-        setAccessToken(null);
-        setRefreshToken(null);
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        toast.success("You logged out");
-    };
+    const logout = useLogout(true);
 
     return (
-        <header className="w-full bg-sky-800 h-24 flex justify-between items-center text-white px-48">
-            <Link to="/">Think Easy</Link>
+        <header className="w-full bg-sky-800 flex flex-col md:flex-row gap-6 md:justify-between items-center text-white py-6 md:py-auto px-6 md:px-32">
+            <Link to="/" className="text-xl hover:underline">
+                Think Easy
+            </Link>
             {isAuthenticated ? (
                 <BaseButton onClick={logout}>LOGOUT</BaseButton>
             ) : (

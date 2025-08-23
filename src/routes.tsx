@@ -7,6 +7,7 @@ import { PostPage } from "./components/pages/post/PostPage";
 import { HomePage } from "./components/pages/home/HomePage";
 import { RegistrationPage } from "./components/pages/registration/RegistrationPage";
 import { CreatePostPage } from "./components/pages/create-post/CreatePostPage";
+import { postLoader, postsLoader } from "./lib/loaders";
 
 export const router = createBrowserRouter([
     {
@@ -20,10 +21,12 @@ export const router = createBrowserRouter([
                     {
                         index: true,
                         Component: PostsPage,
+                        loader: postsLoader,
                     },
                     {
                         path: ":postId",
                         Component: PostPage,
+                        loader: postLoader,
                     },
                     {
                         path: "create",

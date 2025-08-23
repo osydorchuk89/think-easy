@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 
 import { LoginForm } from "./LoginForm";
-import { LoginErrorAlert } from "./LoginErrorAlert";
 import { sendLoginData } from "../../../lib/actions";
 import { useAuthenticate } from "../../../hooks/useAuthenticate";
 
@@ -16,21 +15,28 @@ export const LoginPage = () => {
     const navigate = useNavigate();
 
     const [fetching, setFetching] = useState(false);
-    const [invalidCredentials, setInvalidCredentials] = useState(false);
 
     const { authenticate } = useAuthenticate();
 
     const handleLogin = async (data: LoginInputs) => {
         setFetching(true);
-        setInvalidCredentials(false);
         try {
             const response = await sendLoginData(data);
-            authenticate(response.accessToken, response.refreshToken);
+            authenticate(
+                response.user.id,
+                response.accessToken,
+                response.refreshToken
+            );
             toast.success("Login successful!");
             navigate("/");
         } catch (error: any) {
-            setInvalidCredentials(true);
-            console.error("Login error:", error);
+            const status = error.response?.status;
+            if ([400, 401, 404].includes(status)) {
+                toast.error("Invalid credentials.");
+            } else {
+                toast.error("Failed to login user. Please try again later.");
+                console.error("Login error:", error);
+            }
         } finally {
             setFetching(false);
         }
@@ -38,12 +44,6 @@ export const LoginPage = () => {
 
     return (
         <div className="flex flex-col items-center pt-24">
-            {invalidCredentials && (
-                <LoginErrorAlert
-                    message="Invalid credentials"
-                    onClose={() => setInvalidCredentials(false)}
-                />
-            )}
             <LoginForm onSubmit={handleLogin} fetching={fetching} />
         </div>
     );

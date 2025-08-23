@@ -1,50 +1,31 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useLoaderData, useNavigate } from "react-router";
 
 import type { Post } from "../../../lib/types";
-import { getPostById } from "../../../lib/actions";
-import { LoadingSpinner } from "../../ui/LoadingSpinner";
-import { PostCard } from "../posts/PostCard";
 import { formatDate } from "../../../lib/utils";
+import { BaseButton } from "../../ui/BaseButton";
 
 export const PostPage = () => {
-    const { postId } = useParams() as { postId: string };
+    const post = useLoaderData() as Post;
+    const navigate = useNavigate();
 
-    const [post, setPost] = useState<Post | null>(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-
-    const fetchPost = async () => {
-        setLoading(true);
-        try {
-            const postData = await getPostById(postId);
-            setPost(postData);
-        } catch (error) {
-            setError("Failed to load post data.");
-            console.log(error);
-        } finally {
-            setLoading(false);
-        }
-    };
-    useEffect(() => {
-        fetchPost();
-    }, []);
     return (
-        <div className="flex flex-col">
-            {loading ? (
-                <LoadingSpinner />
-            ) : error || !post ? (
-                <p className="text-red-800 font-semibold">{error}</p>
-            ) : (
-                <PostCard
-                    id={post.id}
-                    author={post.authorId}
-                    title={post.title}
-                    content={post.content}
-                    createdAt={formatDate(post.createdAt)}
-                    updatedAt={formatDate(post.updatedAt)}
-                />
-            )}
+        <div className="flex flex-col gap-8">
+            <h1 className="text-center text-lg font-bold">{post.title}</h1>
+            <h3 className="text-center italic">
+                by <span className="font-semibold">{post.authorId}</span>
+            </h3>
+            <div>
+                <p>{post.content}</p>
+            </div>
+            <div className="flex flex-col text-sm items-end">
+                <p>Created: {formatDate(post.createdAt)}</p>
+                <p>Last updated: {formatDate(post.updatedAt)}</p>
+            </div>
+            <div className="flex justify-center items-center">
+                <BaseButton onClick={() => navigate("/posts")}>
+                    BACK TO ALL POSTS
+                </BaseButton>
+            </div>
         </div>
     );
 };

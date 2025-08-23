@@ -18,6 +18,7 @@ export const PostCard = (props: PostCardProps) => {
         useTruncatedElement({
             ref: ref as RefObject<HTMLParagraphElement>,
         });
+        
     const [_, setSearchParams] = useSearchParams();
 
     const handleAuthorClick = () => {

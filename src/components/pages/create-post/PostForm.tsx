@@ -6,9 +6,10 @@ import { toast } from "react-toastify";
 
 import type { PostInputs } from "../../../lib/types";
 import { PostSchema } from "../../../lib/schemas";
-import { createPost } from "../../../lib/actions";
+import { createPost, refreshAccessToken } from "../../../lib/actions";
 import { useAuthStore } from "../../../store";
 import { BaseButton } from "../../ui/BaseButton";
+import { useLogout } from "../../../hooks/useLogout";
 
 export const PostForm = () => {
     const navigate = useNavigate();
@@ -22,17 +23,43 @@ export const PostForm = () => {
         resolver: zodResolver(PostSchema),
     });
 
-    const { accessToken } = useAuthStore((store) => store);
+    const { accessToken, refreshToken, setAccessToken } = useAuthStore(
+        (store) => store
+    );
+    const logout = useLogout();
 
     const handlePostCreation = handleSubmit(async (data) => {
-        if (!accessToken) return;
+        if (!accessToken || !refreshToken) return;
         setFetching(true);
         try {
             await createPost(data, accessToken);
-            toast.success("Post succesfully created!");
             navigate("/posts");
+            toast.success("Post succesfully created!");
         } catch (error: any) {
-            console.error("Post creation error:", error);
+            // if a 401 error is caught, first try to refresh access token
+            if (error.response?.status === 401) {
+                try {
+                    const { access_token: newAccessToken } =
+                        await refreshAccessToken(accessToken, refreshToken);
+
+                    setAccessToken(newAccessToken);
+                    localStorage.setItem("accessToken", newAccessToken);
+
+                    // retry creating the post with the new token
+                    await createPost(data, newAccessToken);
+                    navigate("/posts");
+                    toast.success("Post succesfully created!");
+                } catch (refreshError) {
+                    toast.error(
+                        "Your session has expired. Please log in again."
+                    );
+                    logout();
+                    navigate("/login");
+                }
+            } else {
+                toast.error("Failed to create post. Please try again later.");
+                console.error("Post creation error:", error);
+            }
         } finally {
             setFetching(false);
         }
@@ -41,7 +68,7 @@ export const PostForm = () => {
     return (
         <form
             noValidate
-            className="flex flex-col w-1/3 gap-5"
+            className="flex flex-col w-1/2 gap-5"
             onSubmit={handlePostCreation}
         >
             <div className="flex flex-col gap-2">
